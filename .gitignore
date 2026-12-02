@@ -1,0 +1,7 @@
+# Separate work in this folder, not part of the concept site:
+# audit/ is its own repo (davidnietzsche/unitup-audit); immersive/ is another session's work.
+audit/
+immersive/
+
+.DS_Store
+.wrangler/

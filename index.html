@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en-MY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnitUp — redesign concept (not the live site)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Colour: taken from UnitUp's logo and its finished rooms */
+    --wall: #F3F5F2;        /* painted wall, cool off-white */
+    --white: #FFFFFF;
+    --ink: #0E3354;         /* logo navy */
+    --ink-soft: #3D5468;    /* body text on light */
+    --teal: #2BA593;        /* logo teal, decorative only */
+    --teal-deep: #0B7564;   /* CTA fill, white text 5.6:1 */
+    --sage: #DCE6DF;        /* sage feature wall */
+    --sage-deep: #557567;
+    --oak: #C99D6B;         /* oak floor / brass key tag */
+    --oak-dark: #6E4E2C;
+    --charcoal: #1E2326;    /* dark accent wall */
+    --line: #C9D2CC;
+
+    --font: "Archivo", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    --step--1: 0.85rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.33rem;
+    --step-2: 1.66rem;
+    --step-3: 2.07rem;
+    --step-4: 2.6rem;
+    --step-5: clamp(2.6rem, 6.2vw, 5.4rem);
+
+    --wrap: 1240px;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    color: var(--ink-soft);
+    background: var(--wall);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* Display type: condensed, heavy, sentence case, like a rental banner */
+  .display {
+    font-stretch: 72%;
+    font-weight: 820;
+    color: var(--ink);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  h2.display { font-size: var(--step-4); }
+  h3 { font-stretch: 85%; font-weight: 750; color: var(--ink); font-size: var(--step-1); line-height: 1.2; margin: 0 0 0.4rem; }
+  p { margin: 0 0 1rem; max-width: 62ch; }
+
+  .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--white); padding: .6rem 1rem; z-index: 50; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  /* Concept notice: keeps this from being mistaken for the live site */
+  .concept {
+    background: var(--charcoal); color: #D9DED9; font-size: var(--step--1);
+    text-align: center; padding: .35rem 1rem; line-height: 1.4;
+  }
+  .concept strong { color: var(--white); font-weight: 650; }
+
+  /* Header */
+  .site-head { position: sticky; top: 0; z-index: 20; background: rgba(243,245,242,.94); backdrop-filter: saturate(140%) blur(6px); border-bottom: 1px solid var(--line); }
+  .site-head .wrap { display: flex; align-items: center; gap: 2rem; min-height: 72px; }
+  .logo img { height: 48px; width: auto; }
+  .nav { display: flex; gap: 1.75rem; margin-left: auto; font-weight: 520; color: var(--ink); }
+  .nav a { text-decoration: none; padding: .5rem 0; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--teal); }
+  .langs { display: flex; gap: .25rem; font-size: var(--step--1); }
+  .langs button { font: inherit; border: 0; background: none; color: var(--ink-soft); padding: .45rem .55rem; border-radius: 6px; cursor: pointer; min-height: 40px; }
+  .langs button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: .6rem; justify-content: center;
+    font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    min-height: 52px; padding: 0 1.5rem; border-radius: 10px; border: 2px solid transparent;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn-primary { background: var(--teal-deep); color: var(--white); }
+  .btn-primary:hover { background: #08604F; }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .btn-quiet:hover { background: var(--ink); color: var(--white); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .head-cta { min-height: 44px; padding: 0 1rem; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding-top: clamp(2.5rem, 6vw, 5rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+  .hero h1 { font-size: var(--step-5); margin-bottom: 1.5rem; }
+  .hero .lede { font-size: var(--step-1); line-height: 1.5; color: var(--ink-soft); max-width: 34ch; }
+  .hero .lede strong { color: var(--ink); font-weight: 650; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1rem; }
+  .hero-note { font-size: var(--step--1); color: var(--ink-soft); margin: 0; }
+
+  .hero-photo { position: relative; }
+  .hero-photo img { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; border-radius: 4px; }
+  .hero-photo figcaption { font-size: var(--step--1); margin-top: .6rem; color: var(--ink-soft); }
+
+  /* The key tag: the deal in one object */
+  .keytag {
+    position: absolute; left: -3.75rem; top: -1.6rem; width: 16.5rem;
+    transform-origin: 50% 0; transform: rotate(-7deg);
+    animation: swing 1.6s cubic-bezier(.3,.7,.3,1) .4s both;
+  }
+  .keytag .ring { /* split ring: dark steel so it reads on wall and photo */
+    position: relative; z-index: 2; display: block; width: 3rem; height: 3rem; margin: 0 auto -1.85rem;
+    border-radius: 50%; border: 4px solid #4E585E;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.55), 0 3px 6px rgba(0,0,0,.25);
+  }
+  .keytag .tag {
+    position: relative; background: var(--oak); color: #2A1C0E; border-radius: 16px 16px 20px 20px;
+    padding: 2.4rem 1.35rem 1.3rem; text-align: left;
+    background-image: linear-gradient(160deg, rgba(255,255,255,.25), rgba(255,255,255,0) 45%);
+    box-shadow: 0 14px 26px rgba(14,51,84,.30), inset 0 0 0 1px rgba(110,78,44,.35);
+  }
+  .keytag .tag::before { /* punched hole the ring passes through */
+    content: ""; position: absolute; left: 50%; top: .8rem; width: 1rem; height: 1rem; margin-left: -.5rem;
+    border-radius: 50%; background: #2A1C0E; opacity: .55; box-shadow: inset 0 1px 2px rgba(0,0,0,.5);
+  }
+  .keytag .k-label { font-size: .82rem; font-weight: 600; color: var(--oak-dark); margin: 0; }
+  .keytag .k-name { font-stretch: 72%; font-weight: 850; font-size: 2.7rem; line-height: 1; color: #241809; margin: .1rem 0 .6rem; }
+  .keytag .k-co { font-size: .76rem; line-height: 1.4; color: #3B2915; margin: 0; white-space: nowrap; }
+  @keyframes swing {
+    0% { transform: rotate(-22deg); }
+    45% { transform: rotate(3deg); }
+    75% { transform: rotate(-9deg); }
+    100% { transform: rotate(-7deg); }
+  }
+
+  /* Straight answers */
+  .answers { background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .answers .wrap { display: grid; grid-template-columns: 1fr 2.2fr; gap: clamp(2rem, 5vw, 5rem); padding-top: clamp(3rem, 7vw, 5.5rem); padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .answers-intro { position: sticky; top: 140px; align-self: start; }
+  .answers-intro h2 { margin-bottom: 1.25rem; }
+  .answers-intro p { color: var(--ink); }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; margin: 0; }
+  .qa div { border-top: 3px solid var(--ink); padding-top: 1rem; }
+  .qa dt { font-stretch: 85%; font-weight: 750; color: var(--ink); font-size: var(--step-1); line-height: 1.25; margin-bottom: .5rem; }
+  .qa dd { margin: 0; }
+  .todo {
+    display: inline-block; margin-top: .5rem; font-size: var(--step--1); color: #7A4B12;
+    border: 1.5px dashed #C78A3B; background: #FFF6E8; border-radius: 6px; padding: .2rem .55rem;
+  }
+
+  /* Rooms */
+  .rooms { background: var(--charcoal); color: #C9D0CC; }
+  .rooms .wrap { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+  .rooms .display { color: var(--white); }
+  .rooms-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .rooms-head p { margin: 0; max-width: 46ch; }
+  .rooms-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1rem; align-items: start; }
+  .rooms-grid figure { margin: 0; }
+  .rooms-grid img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; }
+  .rooms-grid figcaption { font-size: var(--step--1); margin-top: .55rem; color: #AEB7B2; }
+
+  /* Before / after slider */
+  .compare { position: relative; overflow: hidden; border-radius: 4px; aspect-ratio: 3 / 4; background: #111; --pos: 50%; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare .after { clip-path: inset(0 0 0 var(--pos)); }
+  .compare .divider { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--white); pointer-events: none; }
+  .compare .knob {
+    position: absolute; top: 50%; left: var(--pos); width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border-radius: 50%; background: var(--white); color: var(--ink); display: grid; place-items: center; pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
+  .compare .knob svg { width: 22px; height: 22px; }
+  .compare input[type=range] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
+  }
+  .compare input[type=range]:focus-visible ~ .knob { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .compare .chip { position: absolute; top: .75rem; font-size: .8rem; font-weight: 650; padding: .25rem .6rem; border-radius: 6px; pointer-events: none; }
+  .compare .chip-before { left: .75rem; background: rgba(30,35,38,.85); color: var(--white); }
+  .compare .chip-after { right: .75rem; background: var(--teal-deep); color: var(--white); }
+
+  /* Steps: a real sequence, so numbers are earned */
+  .steps .wrap { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+  .steps h2 { margin-bottom: 3rem; max-width: 26ch; }
+  .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; position: relative; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 3px; background: var(--sage); }
+  .track li { position: relative; }
+  .track .n {
+    position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--wall); border: 3px solid var(--ink);
+    display: grid; place-items: center; font-weight: 800; color: var(--ink); margin-bottom: 1.1rem;
+  }
+  .track li:last-child .n { background: var(--ink); color: var(--white); }
+  .track p { font-size: .98rem; margin: 0; }
+
+  /* Assessment form */
+  .assess { background: var(--sage); }
+  .assess .wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(2rem, 5vw, 5rem); padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+  .assess-intro p { color: #34493F; }
+  .assess-intro h2 { margin-bottom: 1.25rem; }
+  .wa-card { margin-top: 2rem; padding: 1.25rem 1.25rem 1.4rem; background: var(--white); border-radius: 10px; }
+  .wa-card p { margin: 0 0 .9rem; color: var(--ink); font-weight: 600; }
+
+  form { background: var(--white); border-radius: 12px; padding: clamp(1.25rem, 3vw, 2.25rem); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: .35rem; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-weight: 620; color: var(--ink); font-size: .98rem; }
+  label .opt { font-weight: 400; color: var(--ink-soft); }
+  input, select, textarea {
+    font: inherit; color: var(--ink); background: var(--white);
+    border: 1.5px solid #9DAAA2; border-radius: 8px; min-height: 50px; padding: .6rem .8rem;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--teal-deep); outline: 3px solid rgba(11,117,100,.25); outline-offset: 0; }
+  .hint { font-size: var(--step--1); color: var(--ink-soft); }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+  .form-foot p { margin: 0; font-size: var(--step--1); flex: 1 1 260px; }
+  .sent { display: none; border-left: 4px solid var(--teal-deep); background: #E7F4F0; padding: 1rem 1.25rem; border-radius: 6px; color: var(--ink); }
+  form.is-sent .fields, form.is-sent .form-foot { display: none; }
+  form.is-sent .sent { display: block; }
+
+  /* Tenants: one honest band */
+  .tenants .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; padding-top: 3rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line); }
+  .tenants h2 { font-size: var(--step-3); margin-bottom: .5rem; }
+  .tenants p { margin: 0; }
+
+  /* Footer */
+  .site-foot .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; padding-top: 3rem; padding-bottom: 6rem; font-size: .95rem; }
+  .site-foot img { height: 40px; width: auto; margin-bottom: 1rem; }
+  .site-foot h3 { font-size: 1rem; margin-bottom: .6rem; }
+  .site-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .site-foot a { text-underline-offset: 4px; }
+
+  /* Mobile action bar: replaces the floating bubble that covered text */
+  .actionbar { display: none; }
+
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .langs { margin-left: auto; }
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero-photo { order: -1; margin: 0 calc(var(--gutter) * -1); }
+    .hero-photo img { aspect-ratio: 4 / 3; border-radius: 0; }
+    .hero-photo figcaption { padding: 0 var(--gutter); }
+    .hero .wrap { padding-top: 0; }
+    .keytag { left: auto; right: 1rem; top: auto; bottom: 2.6rem; width: 9.5rem; }
+    .keytag .ring { width: 2.4rem; height: 2.4rem; margin-bottom: -1.5rem; border-width: 3px; }
+    .keytag .tag { padding: 1.9rem 1rem .9rem; }
+    .keytag .tag::before { top: .65rem; }
+    .keytag .k-name { font-size: 1.9rem; margin-bottom: 0; }
+    .keytag .k-co { display: none; }
+    .answers .wrap, .assess .wrap { grid-template-columns: 1fr; }
+    .answers-intro { position: static; }
+    .rooms-grid { grid-template-columns: 1fr 1fr; }
+    .rooms-grid .compare-fig { grid-column: 1 / -1; }
+    .rooms-grid .compare { aspect-ratio: 4 / 5; }
+    .track { grid-template-columns: 1fr; gap: 1.75rem; }
+    .track::before { left: 21px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    .track li { display: grid; grid-template-columns: 44px 1fr; gap: 0 1rem; }
+    .track .n { margin: 0; grid-row: span 2; }
+    .site-foot .wrap { grid-template-columns: 1fr; padding-bottom: 7rem; }
+  }
+  @media (max-width: 600px) {
+    .head-cta { display: none; }
+    .qa { grid-template-columns: 1fr; gap: 2rem; }
+    .fields { grid-template-columns: 1fr; }
+    .hero-ctas .btn { flex: 1 1 100%; }
+    .actionbar {
+      display: flex; gap: .6rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: .7rem var(--gutter) calc(.7rem + env(safe-area-inset-bottom)); background: var(--white);
+      border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .2s ease;
+    }
+    .actionbar.show { transform: none; }
+    .actionbar .btn { flex: 1; min-height: 48px; padding: 0 .5rem; white-space: nowrap; font-size: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .keytag { animation: none; }
+    .actionbar, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="concept" role="note"><strong>Concept redesign.</strong> Not UnitUp's official site.</div>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="UnitUp home"><img src="https://unitup.my/brand/unitup-logo-canonical.png" alt="UnitUp"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#rooms">Our rooms</a>
+      <a href="#tenants">Find a room</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" aria-pressed="true">EN</button>
+      <button type="button" aria-pressed="false" lang="zh">中文</button>
+      <button type="button" aria-pressed="false" lang="ms">BM</button>
+    </div>
+    <a class="btn btn-primary head-cta" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+      WhatsApp us
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 class="display" id="hero-title">Rent your unit to&nbsp;us. We run the&nbsp;rooms.</h1>
+        <p class="lede">UnitUp becomes your tenant. We prepare the unit, find the subtenants and take their calls. <strong>Your rent is set in your agreement</strong>, not by what the subtenants pay.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#assess">Get a free unit assessment</a>
+          <a class="btn btn-quiet" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            WhatsApp us
+          </a>
+        </div>
+        <p class="hero-note">The first assessment is free. We usually reply on WhatsApp.</p>
+      </div>
+
+      <figure class="hero-photo">
+        <img src="https://unitup.my/rooms/rental-ready/dark-bedroom-main-1448.webp" alt="Finished dark-accent bedroom with a made bed, white desk and chair, black feature wall and wardrobe">
+        <div class="keytag" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="tag">
+            <p class="k-label">Your tenant</p>
+            <p class="k-name">UnitUp</p>
+            <p class="k-co">UnitUp Property Solutions Sdn. Bhd.<br>SSM 202501030680</p>
+          </div>
+        </div>
+        <figcaption>A room UnitUp prepared for rent. Real project photo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="answers" aria-labelledby="answers-title">
+    <div class="wrap">
+      <div class="answers-intro">
+        <h2 class="display" id="answers-title">What owners ask us first.</h2>
+        <p>Rent, tenancy period, work, costs and repairs all go into one written agreement before any work starts.</p>
+      </div>
+      <dl class="qa">
+        <div>
+          <dt>Who is my tenant?</dt>
+          <dd>UnitUp. You sign one tenancy agreement with us and we sublet the rooms. Day-to-day tenant matters come to us, not you.</dd>
+        </div>
+        <div>
+          <dt>How much rent do I get?</dt>
+          <dd>The amount written in your agreement, paid by UnitUp. It isn't tied to what the subtenants pay us.</dd>
+        </div>
+        <div>
+          <dt>Who pays for the work?</dt>
+          <dd>We agree it item by item after the assessment and write it into the contract. Renovation isn't automatically free.</dd>
+        </div>
+        <div>
+          <dt>Do you take any unit?</dt>
+          <dd>No. We check the location, rental demand, layout and condition first.
+            <span class="todo">Content needed: list the areas you take units in</span></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+    <div class="wrap">
+      <div class="rooms-head">
+        <h2 class="display" id="rooms-title">Rooms we've prepared.</h2>
+        <p>Real photos from UnitUp projects, used with the owners' permission. Drag the middle photo to compare the same room at handover and after our work.</p>
+      </div>
+      <div class="rooms-grid">
+        <figure class="compare-fig">
+          <div class="compare" id="compare">
+            <img src="https://unitup.my/rooms/middle-room/before-doorway-1080.webp" alt="Before: the existing bed frame, bare mattress, curtains and dressing table, seen from the doorway">
+            <img class="after" src="https://unitup.my/rooms/middle-room/after-doorway-1080.webp" alt="After: the same doorway view with the bed made, a rug, a lamp and finishing touches">
+            <span class="chip chip-before">At handover</span>
+            <span class="chip chip-after">After UnitUp</span>
+            <input type="range" min="0" max="100" value="38"aria-label="Compare before and after. Slide to reveal more of either photo.">
+            <span class="divider" aria-hidden="true"></span>
+            <span class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+          </div>
+          <figcaption>Same room: the owner's furniture stayed; we added bedding, a rug, a lamp and art.</figcaption>
+        </figure>
+        <figure>
+          <img src="https://unitup.my/rooms/rental-ready/sage-bedroom-front-1086.webp" alt="Finished sage-green bedroom with a single bed, bedside desk, woven chair and wall shelves">
+          <figcaption>Sage room, sleeping area</figcaption>
+        </figure>
+        <figure>
+          <img src="https://unitup.my/rooms/rental-ready/dark-bedroom-wardrobe-1086.webp" alt="Finished dark-accent bedroom showing the made bed, white desk and large black wardrobe">
+          <figcaption>Dark-accent room, wardrobe side</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 class="display" id="how-title">From your keys to a rented unit, in five steps.</h2>
+      <ol class="track">
+        <li><span class="n">1</span><div><h3>Share your unit</h3><p>Send the location, its condition and when it's free.</p></div></li>
+        <li><span class="n">2</span><div><h3>We assess it</h3><p>We review the unit and the rental demand nearby.</p></div></li>
+        <li><span class="n">3</span><div><h3>Agree and sign</h3><p>Rent, period, work and repairs go into one written agreement.</p></div></li>
+        <li><span class="n">4</span><div><h3>We prepare it</h3><p>We do the agreed work and furnish the rooms.</p></div></li>
+        <li><span class="n">5</span><div><h3>We run it</h3><p>We find subtenants and handle their day-to-day matters.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="assess" id="assess" aria-labelledby="assess-title">
+    <div class="wrap">
+      <div class="assess-intro">
+        <h2 class="display" id="assess-title">Tell us about your unit.</h2>
+        <p>The first assessment is free. Send the basics and we'll come back to you, usually on WhatsApp. Sending this doesn't commit you to anything.</p>
+        <p>Have more than one unit? Mention them all; we assess each one separately.</p>
+        <div class="wa-card">
+          <p>Rather talk first?</p>
+          <a class="btn btn-quiet" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            WhatsApp +60 19-762 6498
+          </a>
+        </div>
+      </div>
+
+      <form id="unit-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-phone">WhatsApp number</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="+60 " required>
+          </div>
+          <div class="field full">
+            <label for="f-place">Property name or area</label>
+            <input id="f-place" name="place" required aria-describedby="f-place-hint">
+            <span class="hint" id="f-place-hint">For example, the condo name and town.</span>
+          </div>
+          <div class="field">
+            <label for="f-occ">Who's in the unit now?</label>
+            <select id="f-occ" name="occupied" required>
+              <option value="">Choose one</option>
+              <option>It's empty</option>
+              <option>I live in it</option>
+              <option>It's rented out</option>
+              <option>Waiting for the keys</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-when">When is it free?</label>
+            <select id="f-when" name="available" required>
+              <option value="">Choose one</option>
+              <option>Now</option>
+              <option>Within 3 months</option>
+              <option>In more than 3 months</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="f-more">Rooms, size or anything else <span class="opt">(optional)</span></label>
+            <textarea id="f-more" name="notes"></textarea>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn btn-primary" type="submit">Send for assessment</button>
+          <p>We only use these details to contact you about your unit. Please don't include IC, passport or bank details.</p>
+        </div>
+        <div class="sent" role="status" aria-live="polite" tabindex="-1">
+          <strong>Sent for assessment.</strong> We'll contact you about your unit, usually on WhatsApp. (Concept page: nothing was actually sent.)
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="tenants" id="tenants" aria-labelledby="tenants-title">
+    <div class="wrap">
+      <div>
+        <h2 class="display" id="tenants-title">Looking for a room?</h2>
+        <p>No rooms are free right now. Tell us your area, budget and move-in date, and we'll message you when one opens.</p>
+      </div>
+      <a class="btn btn-quiet" href="https://unitup.my/rooms">Leave your room request</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <img src="https://unitup.my/brand/unitup-logo-canonical.png" alt="UnitUp">
+      <p>UnitUp Property Solutions Sdn. Bhd.<br>Registration No. 202501030680 (1632092-W)</p>
+      <span class="todo">Content needed: office address</span>
+    </div>
+    <div>
+      <h3>Owners</h3>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#rooms">Our rooms</a></li>
+        <li><a href="#assess">Free unit assessment</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul>
+        <li><a href="https://wa.me/60197626498">WhatsApp +60 19-762 6498</a></li>
+        <li><a href="mailto:info@unitup.my">info@unitup.my</a></li>
+        <li><a href="#tenants">Find a room</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<div class="actionbar" id="actionbar">
+  <a class="btn btn-primary" href="#assess">Free assessment</a>
+  <a class="btn btn-quiet" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">WhatsApp</a>
+</div>
+
+<script>
+  // Before / after: the range input drives one CSS variable
+  const compare = document.getElementById('compare');
+  const range = compare.querySelector('input');
+  const setPos = v => compare.style.setProperty('--pos', v + '%');
+  range.addEventListener('input', e => setPos(e.target.value));
+  setPos(range.value);
+
+  // Mobile action bar appears once the hero buttons scroll away
+  const bar = document.getElementById('actionbar');
+  const heroCtas = document.querySelector('.hero-ctas');
+  const assess = document.getElementById('assess');
+  let ctasGone = false, formInView = false;
+  const update = () => bar.classList.toggle('show', ctasGone && !formInView);
+  new IntersectionObserver(([e]) => { ctasGone = !e.isIntersecting && e.boundingClientRect.top < 0; update(); }).observe(heroCtas);
+  new IntersectionObserver(([e]) => { formInView = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(assess);
+
+  // Concept form: check required fields, then show the sent state
+  const form = document.getElementById('unit-form');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll('[required]')].find(f => !f.value.trim() || f.value.trim() === '+60');
+    form.querySelectorAll('[aria-invalid]').forEach(f => f.removeAttribute('aria-invalid'));
+    if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); return; }
+    form.classList.add('is-sent');
+    form.querySelector('.sent').focus();
+  });
+
+  // Language buttons: concept only, they just show the pressed state
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.langs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>
